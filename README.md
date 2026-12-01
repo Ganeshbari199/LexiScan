@@ -18,11 +18,11 @@
 
 ## Overview
 
-LexiScan is a Python-based web application developed using Flask to perform lexical analysis of C source code and provide an interactive environment for learning Compiler Design.
+LexiScan is a Python-based web application developed using Flask to perform lexical analysis of C source code while providing an interactive environment for learning Compiler Design.
 
 The application analyzes source code and identifies lexical components such as keywords, identifiers, operators, separators, literals and other supported token categories.
 
-LexiScan also provides learning resources, token statistics, token visualization, flashcards, quizzes and analysis history to help students understand the Lexical Analysis phase of a compiler.
+LexiScan also provides educational resources, token statistics, token visualization, flashcards, quizzes and analysis history to help students understand the Lexical Analysis phase of a compiler.
 
 **Live Application:** https://lexiscan-emyh.onrender.com
 
@@ -51,7 +51,7 @@ LexiScan also provides learning resources, token statistics, token visualization
 ### Token Stream and Symbol Table
 - View extracted tokens and their categories.
 - Explore token analysis results.
-- View symbol table functionality available in the application.
+- View symbol table functionality provided by the application.
 
 ### Search and Filtering
 - Search token results.
@@ -71,7 +71,7 @@ LexiScan also provides learning resources, token statistics, token visualization
 - Practice Compiler Design concepts interactively.
 
 ### Analysis History
-- Explore saved analysis records, if available in the application.
+- Explore saved analysis records.
 
 ### Responsive Interface
 - Modern web interface.
@@ -171,11 +171,11 @@ http://127.0.0.1:5000/
 2. Enter C source code or load a sample program.
 3. Click the Analyze Code button.
 4. View the extracted tokens and their categories.
-5. Explore token statistics and token results.
+5. Explore token statistics and analysis results.
 6. Search or filter tokens if available.
 7. Explore the learning guide.
 8. Practice using flashcards and the quiz.
-9. Explore analysis history if available.
+9. Explore analysis history.
 
 ---
 
