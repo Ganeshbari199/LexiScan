@@ -1,40 +1,56 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LexiScan — C Language Lexical Analyzer</title>
+    <title>LexiScan — C Lexical Analysis &amp; Compiler Learning Platform</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem("lexiscan-theme");
+                if (saved === "light" || saved === "dark") {
+                    document.documentElement.setAttribute("data-theme", saved);
+                }
+            } catch (_e) {}
+        })();
+    </script>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-<body data-result-target="{{ 'results' if tokens else ('diagnostics' if errors else '') }}">
-    <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
+<body data-result-target="{{ 'results' if tokens else ('diagnostics' if errors else '') }}" data-has-analyzed="{{ 'true' if (tokens or errors) else 'false' }}">
+    <a href="#mainContent" class="skip-link">Skip to main workspace</a>
 
-    <div class="app-shell">
-        <!-- Sidebar Navigation -->
-        <aside class="sidebar" id="sidebar" aria-label="Primary Navigation">
-            <a href="#dashboard" class="sidebar-brand">
-                <div class="brand-logo" aria-hidden="true">
-                    <span class="logo-scan-beam"></span>
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M4 7V5a1 1 0 0 1 1-1h2"/>
-                        <path d="M17 4h2a1 1 0 0 1 1 1v2"/>
-                        <path d="M20 17v2a1 1 0 0 1-1 1h-2"/>
-                        <path d="M7 20H5a1 1 0 0 1-1-1v-2"/>
-                        <path d="M9.5 9.5 7 12l2.5 2.5"/>
-                        <path d="M14.5 9.5 17 12l-2.5 2.5"/>
-                        <path d="M12.75 8.5 11.25 15.5"/>
-                    </svg>
-                </div>
-                <div class="brand-text">
-                    <h1>LexiScan <span class="brand-version">v1.0</span></h1>
-                    <p>C Language Analyzer</p>
-                </div>
-            </a>
+    <!-- Confetti Canvas for Lesson Completion Reward -->
+    <canvas id="confettiCanvas" class="confetti-canvas" aria-hidden="true"></canvas>
 
-            <div class="sidebar-label">Workspace</div>
-            <nav class="sidebar-nav">
+    <!-- Responsive Top Navigation Bar -->
+    <header class="navbar" id="topNavbar">
+        <div class="navbar-inner">
+            <div class="navbar-left">
+                <a href="#dashboard" class="brand" aria-label="LexiScan Home">
+                    <span class="brand-mark" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 7V5a1 1 0 0 1 1-1h2"/>
+                            <path d="M17 4h2a1 1 0 0 1 1 1v2"/>
+                            <path d="M20 17v2a1 1 0 0 1-1 1h-2"/>
+                            <path d="M7 20H5a1 1 0 0 1-1-1v-2"/>
+                            <path d="M9.5 9.5 7 12l2.5 2.5"/>
+                            <path d="M14.5 9.5 17 12l-2.5 2.5"/>
+                            <path d="M12.75 8.5 11.25 15.5"/>
+                        </svg>
+                    </span>
+                    <span class="brand-copy">
+                        <span class="brand-name">LexiScan</span>
+                        <span class="brand-tag">C Lexer</span>
+                    </span>
+                </a>
+            </div>
+
+            <nav class="navbar-nav" id="primaryNav" aria-label="Primary Navigation">
                 <a href="#dashboard" class="nav-link active" data-nav="dashboard">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <rect x="3" y="3" width="7" height="9" rx="1.5"/>
                         <rect x="14" y="3" width="7" height="5" rx="1.5"/>
                         <rect x="14" y="12" width="7" height="9" rx="1.5"/>
@@ -42,48 +58,37 @@
                     </svg>
                     <span>Dashboard</span>
                 </a>
-
                 <a href="#analyzer" class="nav-link" data-nav="analyzer">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <polyline points="16 18 22 12 16 6"/>
                         <polyline points="8 6 2 12 8 18"/>
                     </svg>
                     <span>Analyzer</span>
                 </a>
-
-                <a href="#results" class="nav-link" data-nav="results">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M3 6h18"/>
-                        <path d="M3 12h18"/>
-                        <path d="M3 18h18"/>
+                <a href="#learn" class="nav-link" data-nav="learn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
                     </svg>
-                    <span>Token Stream</span>
-                    {% if tokens %}
-                    <span class="nav-badge">{{ tokens|length }}</span>
-                    {% endif %}
+                    <span>Learn</span>
                 </a>
-
-                <a href="#symbol-table" class="nav-link" data-nav="symbol-table">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="3" y="4" width="18" height="16" rx="2"/>
-                        <line x1="3" y1="10" x2="21" y2="10"/>
-                        <line x1="9" y1="4" x2="9" y2="20"/>
+                <a href="#practice" class="nav-link" data-nav="practice">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M9 11l3 3L22 4"/>
+                        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
                     </svg>
-                    <span>Symbol Table</span>
+                    <span>Quiz &amp; Cards</span>
                 </a>
-
                 <a href="#history" class="nav-link" data-nav="history">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
                         <path d="M3 3v5h5"/>
                         <path d="M12 7v5l3 2"/>
                     </svg>
-                    <span>Analysis History</span>
-                    <span class="nav-badge">{{ history|length }}</span>
+                    <span>History</span>
+                    <span class="nav-count">{{ history|length }}</span>
                 </a>
-
                 <a href="#about" class="nav-link" data-nav="about">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <circle cx="12" cy="12" r="9"/>
                         <path d="M12 16v-4"/>
                         <path d="M12 8h.01"/>
@@ -92,459 +97,488 @@
                 </a>
             </nav>
 
-            <div class="sidebar-footer">
-                <div class="engine-card">
-                    <div class="engine-card-title">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <ellipse cx="12" cy="5" rx="9" ry="3"/>
-                            <path d="M3 5v14a9 3 0 0 0 18 0V5"/>
-                            <path d="M3 12a9 3 0 0 0 18 0"/>
-                        </svg>
-                        <span>SQLite Persistence</span>
+            <div class="navbar-right">
+                <div class="xp-pill" title="Learning XP earned in this browser">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                    </svg>
+                    <span><strong id="navXpValue">0</strong> XP</span>
+                </div>
+
+                {% if errors %}
+                <div class="status-pill status-pill-error" role="status">
+                    <span class="status-indicator"></span>
+                    <span>{{ errors|length }} Error{{ 's' if errors|length != 1 else '' }}</span>
+                </div>
+                {% elif tokens %}
+                <div class="status-pill status-pill-success" role="status">
+                    <span class="status-indicator"></span>
+                    <span>{{ tokens|length }} Tokens</span>
+                </div>
+                {% else %}
+                <div class="status-pill" role="status">
+                    <span class="status-indicator"></span>
+                    <span>Ready</span>
+                </div>
+                {% endif %}
+
+                <button
+                    type="button"
+                    class="theme-toggle-btn"
+                    id="themeToggleBtn"
+                    aria-label="Switch to light mode"
+                    aria-pressed="false"
+                    title="Toggle light / dark theme"
+                >
+                    <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4"/>
+                        <path d="M12 2v2"/>
+                        <path d="M12 20v2"/>
+                        <path d="m4.93 4.93 1.41 1.41"/>
+                        <path d="m17.66 17.66 1.41 1.41"/>
+                        <path d="M2 12h2"/>
+                        <path d="M20 12h2"/>
+                        <path d="m6.34 17.66-1.41 1.41"/>
+                        <path d="m19.07 4.93-1.41 1.41"/>
+                    </svg>
+                    <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+                    </svg>
+                </button>
+
+                <button
+                    type="button"
+                    class="mobile-menu-btn"
+                    id="mobileMenuBtn"
+                    aria-label="Toggle navigation menu"
+                    aria-expanded="false"
+                    aria-controls="mobileDrawer"
+                >
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="3" y1="6" x2="21" y2="6"/>
+                        <line x1="3" y1="12" x2="21" y2="12"/>
+                        <line x1="3" y1="18" x2="21" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Navigation Drawer -->
+        <div class="mobile-drawer" id="mobileDrawer" hidden>
+            <nav class="mobile-drawer-nav" aria-label="Mobile Navigation">
+                <a href="#dashboard" class="mobile-nav-link active" data-nav="dashboard">Dashboard</a>
+                <a href="#analyzer" class="mobile-nav-link" data-nav="analyzer">Lexical Analyzer</a>
+                <a href="#results" class="mobile-nav-link" data-nav="results">
+                    <span>Token Results</span>
+                    {% if tokens %}<span class="nav-count">{{ tokens|length }}</span>{% endif %}
+                </a>
+                <a href="#learn" class="mobile-nav-link" data-nav="learn">Step-by-Step Guide</a>
+                <a href="#practice" class="mobile-nav-link" data-nav="practice">Flashcards &amp; Quiz</a>
+                <a href="#history" class="mobile-nav-link" data-nav="history">
+                    <span>Analysis History</span>
+                    <span class="nav-count">{{ history|length }}</span>
+                </a>
+                <a href="#about" class="mobile-nav-link" data-nav="about">About</a>
+            </nav>
+        </div>
+    </header>
+
+    {% set kw_count = tokens|selectattr('type', 'in', ['KEYWORD', 'Keyword'])|list|length %}
+    {% set id_count = tokens|selectattr('type', 'equalto', 'Identifier')|list|length %}
+    {% set op_count = tokens|selectattr('type', 'equalto', 'Operator')|list|length %}
+    {% set sep_count = tokens|selectattr('type', 'equalto', 'Separator')|list|length %}
+    {% set lit_count = tokens|selectattr('type', 'in', ['Integer Literal', 'Float Literal', 'String Literal', 'Character Literal'])|list|length %}
+    {% set comment_count = tokens|selectattr('type', 'equalto', 'Comment')|list|length %}
+    {% set id_tokens = tokens|selectattr('type', 'equalto', 'Identifier')|list %}
+    {% set sym_ns = namespace(names=[]) %}
+    {% for tok in id_tokens %}
+        {% if tok.value not in sym_ns.names %}
+            {% set sym_ns.names = sym_ns.names + [tok.value] %}
+        {% endif %}
+    {% endfor %}
+
+    <main id="mainContent" class="workspace-container">
+        <!-- Hero & Learning Progress Tracker -->
+        <section id="dashboard" class="hero-section reveal-on-scroll">
+            <div class="hero-card">
+                <div class="hero-grid-overlay" aria-hidden="true"></div>
+                <div class="hero-inner">
+                    <div class="hero-copy">
+                        <div class="eyebrow">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+                                <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+                            </svg>
+                            <span>Compiler Design · Phase 1 Learning Lab</span>
+                        </div>
+                        <h1 class="hero-title">Lexical Analysis Workspace</h1>
+                        <p class="hero-subtitle">
+                            Learn how a C compiler reads raw source code and breaks it into tokens. Write C code in the live analyzer, inspect the generated token stream, and master lexical rules with step-by-step notes, flashcards, and quick quizzes.
+                        </p>
+                        <div class="hero-actions">
+                            <a href="#analyzer" class="btn btn-primary">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polyline points="16 18 22 12 16 6"/>
+                                    <polyline points="8 6 2 12 8 18"/>
+                                </svg>
+                                <span>Try Code Analyzer</span>
+                            </a>
+                            <button type="button" class="btn btn-secondary" id="heroSampleBtn">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                    <polyline points="14 2 14 8 20 8"/>
+                                </svg>
+                                <span>Load Sample C Code</span>
+                            </button>
+                            <a href="#learn" class="btn btn-outline">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <polygon points="10 8 16 12 10 16 10 8"/>
+                                </svg>
+                                <span>Start Guided Lesson</span>
+                            </a>
+                        </div>
                     </div>
-                    <p class="engine-card-sub">Flask backend + Python regex scanner active</p>
+
+                    <!-- Lesson Progress & Rewards Panel -->
+                    <aside class="progress-card" aria-label="Learning Progress and Badges">
+                        <div class="progress-card-top">
+                            <div>
+                                <span class="progress-eyebrow">Lesson Progress</span>
+                                <h2 class="progress-heading">Phase 1: Lexical Scanner</h2>
+                            </div>
+                            <span class="progress-percent" id="progressPercentLabel">0%</span>
+                        </div>
+
+                        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="lessonProgressBarWrap">
+                            <div class="progress-fill" id="lessonProgressFill" style="width: 0%;"></div>
+                        </div>
+
+                        <ul class="milestone-list" id="milestoneList">
+                            <li class="milestone-item" data-milestone="lesson">
+                                <span class="milestone-check" aria-hidden="true"></span>
+                                <span>1. Read the 4-step Lexer Guide</span>
+                                <span class="milestone-xp">+25 XP</span>
+                            </li>
+                            <li class="milestone-item" data-milestone="analyzer">
+                                <span class="milestone-check" aria-hidden="true"></span>
+                                <span>2. Run C Code in the Analyzer</span>
+                                <span class="milestone-xp">+25 XP</span>
+                            </li>
+                            <li class="milestone-item" data-milestone="flashcards">
+                                <span class="milestone-check" aria-hidden="true"></span>
+                                <span>3. Review Flashcards (3+ cards)</span>
+                                <span class="milestone-xp">+25 XP</span>
+                            </li>
+                            <li class="milestone-item" data-milestone="quiz">
+                                <span class="milestone-check" aria-hidden="true"></span>
+                                <span>4. Complete the Mini Quiz</span>
+                                <span class="milestone-xp">+50 XP</span>
+                            </li>
+                        </ul>
+
+                        <div class="badge-rack" aria-label="Earned Badges">
+                            <span class="reward-badge" id="badgeFirstScan" title="Analyze any C snippet">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                                <span>First Scan</span>
+                            </span>
+                            <span class="reward-badge" id="badgeCardPro" title="Review 3 or more flashcards">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 15h10"/></svg>
+                                <span>Card Explorer</span>
+                            </span>
+                            <span class="reward-badge" id="badgeLexMaster" title="Score 3/4 or higher on the quiz">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+                                <span>Lexer Master</span>
+                            </span>
+                        </div>
+                    </aside>
                 </div>
             </div>
-        </aside>
 
-        <!-- Main Workspace -->
-        <div class="main-wrapper">
-            <!-- Top Navigation Bar -->
-            <header class="topbar">
-                <div class="topbar-left">
-                    <button type="button" class="menu-toggle" id="menuToggle" aria-label="Toggle navigation menu" aria-expanded="false">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <line x1="3" y1="6" x2="21" y2="6"/>
-                            <line x1="3" y1="12" x2="21" y2="12"/>
-                            <line x1="3" y1="18" x2="21" y2="18"/>
-                        </svg>
-                    </button>
-                    <div class="topbar-breadcrumb">
-                        <span>LexiScan</span>
-                        <span>/</span>
-                        <strong id="activeSectionLabel">Dashboard</strong>
+            <!-- Real-time Summary Metrics -->
+            {% set tok_total = tokens|length %}
+            <div class="metrics-grid" aria-label="Lexical Token Summary">
+                <article class="metric-card metric-cyan">
+                    <span class="metric-label">Total Tokens</span>
+                    <strong class="metric-value" data-count="{{ tok_total }}">{{ tok_total }}</strong>
+                    <span class="metric-sub">{{ 'From current scan' if tok_total else 'Awaiting input' }}</span>
+                </article>
+                <article class="metric-card metric-violet">
+                    <span class="metric-label">Keywords</span>
+                    <strong class="metric-value" data-count="{{ kw_count }}">{{ kw_count }}</strong>
+                    <span class="metric-sub">{{ ((kw_count * 100.0) / tok_total)|round(1)|string ~ '% of stream' if tok_total else 'Reserved C words' }}</span>
+                </article>
+                <article class="metric-card metric-cyan">
+                    <span class="metric-label">Identifiers</span>
+                    <strong class="metric-value" data-count="{{ id_count }}">{{ id_count }}</strong>
+                    <span class="metric-sub">{{ sym_ns.names|length ~ ' unique symbol' ~ ('s' if sym_ns.names|length != 1 else '') if tok_total else 'User-defined names' }}</span>
+                </article>
+                <article class="metric-card metric-amber">
+                    <span class="metric-label">Operators &amp; Sep.</span>
+                    <strong class="metric-value" data-count="{{ op_count + sep_count }}">{{ op_count + sep_count }}</strong>
+                    <span class="metric-sub">{{ op_count ~ ' op · ' ~ sep_count ~ ' sep' if tok_total else 'Symbols &amp; delimiters' }}</span>
+                </article>
+                <article class="metric-card metric-green">
+                    <span class="metric-label">Literals &amp; Comments</span>
+                    <strong class="metric-value" data-count="{{ lit_count + comment_count }}">{{ lit_count + comment_count }}</strong>
+                    <span class="metric-sub">{{ lit_count ~ ' lit · ' ~ comment_count ~ ' com' if tok_total else 'Values &amp; annotations' }}</span>
+                </article>
+                <article class="metric-card {{ 'metric-error' if errors else 'metric-muted' }}">
+                    <span class="metric-label">Lexical Errors</span>
+                    <strong class="metric-value" data-count="{{ errors|length }}">{{ errors|length }}</strong>
+                    <span class="metric-sub">{{ 'Check diagnostics' if errors else ('Clean scan' if tok_total else '0 detected') }}</span>
+                </article>
+            </div>
+        </section>
+
+        <!-- Primary Split Workspace: Code Editor + Token Results -->
+        <section class="ide-workspace reveal-on-scroll" aria-label="Code Editor and Analysis Output">
+            <!-- Left Pane: Code Editor & Try It Yourself Challenges -->
+            <div id="analyzer" class="card editor-card">
+                <div class="card-header">
+                    <div class="card-heading">
+                        <h2 class="card-title">Try It Yourself: C Code Analyzer</h2>
+                        <p class="card-subtitle">Edit C code or load a challenge below to inspect live tokens</p>
+                    </div>
+                    <div class="preset-bar" role="group" aria-label="Try it yourself challenges">
+                        <button type="button" class="preset-chip" data-preset="basic">Sample C</button>
+                        <button type="button" class="preset-chip" data-preset="struct">Struct &amp; Switch</button>
+                        <button type="button" class="preset-chip" data-preset="errors">Fix Errors</button>
                     </div>
                 </div>
 
-                <div class="topbar-right">
-                    <div class="status-indicator-chip" title="Compiler Frontend Stage 1">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
-                        </svg>
-                        <span>Stage 1 · Lexer</span>
-                    </div>
-                    <div class="status-badge">
-                        <span class="status-dot" aria-hidden="true"></span>
-                        <span>Scanner Ready</span>
-                    </div>
-                </div>
-            </header>
+                <form method="POST" action="/" id="analyzerForm" novalidate>
+                    <label for="codeInput" class="sr-only">C Source Code</label>
 
-            <main class="content-container">
-                <!-- Hero + Statistics Dashboard -->
-                <section id="dashboard" class="hero-card">
-                    <div class="hero-grid-bg" aria-hidden="true"></div>
-                    <div class="hero-glow hero-glow-cyan" aria-hidden="true"></div>
-                    <div class="hero-glow hero-glow-violet" aria-hidden="true"></div>
-                    <div class="hero-scan-beam" aria-hidden="true"></div>
-
-                    <div class="hero-content">
-                        <div class="hero-copy">
-                            <div class="hero-eyebrow">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M12 2v4"/>
-                                    <path d="m16.2 7.8 2.9-2.9"/>
-                                    <path d="M18 12h4"/>
-                                    <path d="m16.2 16.2 2.9 2.9"/>
-                                    <path d="M12 18v4"/>
-                                    <path d="m4.9 19.1 2.9-2.9"/>
-                                    <path d="M2 12h4"/>
-                                    <path d="m4.9 4.9 2.9 2.9"/>
-                                </svg>
-                                <span>Compiler Design · Lexical Analysis</span>
+                    <div class="editor-frame" id="editorFrame">
+                        <div class="editor-topbar">
+                            <div class="editor-tab">
+                                <span class="file-dot" aria-hidden="true"></span>
+                                <span>source.c</span>
                             </div>
-                            <h2 class="hero-title">
-                                Analyze C Code with <span class="gradient-text">Intelligence.</span>
-                            </h2>
-                            <p class="hero-subtitle">
-                                Perform deterministic lexical scanning on C source code. Tokenize keywords, identifiers, operators, literals, separators, and comments with line-accurate error diagnostics and SQLite history tracking.
-                            </p>
-                        </div>
-
-                        <div class="hero-actions">
-                            <div class="pipeline-card" aria-label="Lexical Analysis Pipeline">
-                                <div class="pipeline-header">
-                                    <span class="pipeline-title">Compiler Front-End</span>
-                                    <span class="pipeline-state {{ 'state-active' if tokens else '' }}">
-                                        {{ 'Pass Complete' if tokens else 'Standby' }}
-                                    </span>
-                                </div>
-                                <div class="pipeline-stages">
-                                    <div class="pipeline-node">
-                                        <span class="node-code">.c</span>
-                                        <span class="node-label">Source</span>
-                                    </div>
-                                    <div class="pipeline-link" aria-hidden="true"><span></span></div>
-                                    <div class="pipeline-node node-highlight">
-                                        <span class="node-code">DFA</span>
-                                        <span class="node-label">Lexer</span>
-                                    </div>
-                                    <div class="pipeline-link" aria-hidden="true"><span></span></div>
-                                    <div class="pipeline-node">
-                                        <span class="node-code">{{ tokens|length if tokens else 'T[]' }}</span>
-                                        <span class="node-label">Tokens</span>
-                                    </div>
-                                    <div class="pipeline-link" aria-hidden="true"><span></span></div>
-                                    <div class="pipeline-node">
-                                        <span class="node-code">DB</span>
-                                        <span class="node-label">SQLite</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="hero-cta-row">
-                                <a href="#analyzer" class="btn btn-primary">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                        <polygon points="5 3 19 12 5 21 5 3"/>
+                            <div class="editor-topbar-right">
+                                <span class="editor-metrics" id="editorMetrics">1 line · 0 chars</span>
+                                <button type="button" class="editor-copy-btn" id="copyCodeBtn" title="Copy C source code to clipboard" aria-label="Copy C source code">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
                                     </svg>
-                                    <span>Open Code Analyzer</span>
-                                </a>
-                                <div class="hero-meta-pill">
-                                    <span>Saved Runs:</span>
-                                    <strong>{{ history|length }}</strong>
-                                </div>
+                                    <span id="copyCodeLabel">Copy</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="editor-body">
+                            <div class="line-gutter" id="lineNumbers" aria-hidden="true">1</div>
+                            <textarea
+                                name="code"
+                                id="codeInput"
+                                class="code-textarea"
+                                spellcheck="false"
+                                autocomplete="off"
+                                autocapitalize="off"
+                                placeholder="/* Enter C source code to tokenize... */&#10;int main() {&#10;    int count = 10;&#10;    return 0;&#10;}"
+                                required
+                            >{{ code }}</textarea>
+
+                            <div class="editor-loading" id="editorLoadingOverlay" aria-hidden="true">
+                                <div class="spinner" aria-hidden="true"></div>
+                                <span>Scanning C tokens...</span>
+                            </div>
+                        </div>
+
+                        <div class="editor-statusbar">
+                            <div class="statusbar-left">
+                                <span>ANSI C / C99</span>
+                                <span class="sep-dot" aria-hidden="true">·</span>
+                                <span>UTF-8</span>
+                                <span class="sep-dot" aria-hidden="true">·</span>
+                                <span>Esc: exit editor</span>
+                            </div>
+                            <div class="statusbar-right">
+                                <span id="cursorPosition">Ln 1, Col 1</span>
                             </div>
                         </div>
                     </div>
-                </section>
 
-                <!-- Statistics Dashboard -->
-                <section aria-label="Token Statistics" class="stats-grid">
-                    {% set kw_count = tokens|selectattr('type', 'in', ['KEYWORD', 'Keyword'])|list|length %}
-                    {% set id_count = tokens|selectattr('type', 'equalto', 'Identifier')|list|length %}
-                    {% set op_count = tokens|selectattr('type', 'equalto', 'Operator')|list|length %}
-                    {% set sep_count = tokens|selectattr('type', 'equalto', 'Separator')|list|length %}
-                    {% set lit_count = tokens|selectattr('type', 'in', ['Integer Literal', 'Float Literal', 'String Literal', 'Character Literal'])|list|length %}
-                    {% set comment_count = tokens|selectattr('type', 'equalto', 'Comment')|list|length %}
+                    <!-- Inline Validation Error State -->
+                    <div class="inline-alert" id="editorValidationAlert" role="alert" hidden>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="10"/>
+                            <line x1="12" y1="8" x2="12" y2="12"/>
+                            <line x1="12" y1="16" x2="12.01" y2="16"/>
+                        </svg>
+                        <span>Please enter C source code or choose a sample snippet before analyzing.</span>
+                    </div>
 
-                    <article class="stat-card stat-cyan">
-                        <div class="stat-top">
-                            <span class="stat-label">Total Tokens</span>
-                            <span class="stat-icon">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                    <div class="editor-footer">
+                        <div class="editor-footer-left">
+                            <button type="button" class="btn btn-secondary" id="loadSampleBtn">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                    <polyline points="14 2 14 8 20 8"/>
+                                    <line x1="16" y1="13" x2="8" y2="13"/>
+                                    <line x1="16" y1="17" x2="8" y2="17"/>
                                 </svg>
-                            </span>
-                        </div>
-                        <p class="stat-value">{{ tokens|length }}</p>
-                    </article>
-
-                    <article class="stat-card stat-violet">
-                        <div class="stat-top">
-                            <span class="stat-label">Keywords</span>
-                            <span class="stat-icon">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M12 2L2 7l10 5 10-5-10-5z"/>
-                                    <path d="M2 17l10 5 10-5"/>
-                                    <path d="M2 12l10 5 10-5"/>
+                                <span>Sample C Code</span>
+                            </button>
+                            <button type="button" class="btn btn-ghost" id="clearCodeBtn">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polyline points="3 6 5 6 21 6"/>
+                                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
                                 </svg>
-                            </span>
+                                <span>Clear</span>
+                            </button>
                         </div>
-                        <p class="stat-value">{{ kw_count }}</p>
-                    </article>
 
-                    <article class="stat-card stat-cyan">
-                        <div class="stat-top">
-                            <span class="stat-label">Identifiers</span>
-                            <span class="stat-icon">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M4 7V4h16v3"/>
-                                    <path d="M9 20h6"/>
-                                    <path d="M12 4v16"/>
-                                </svg>
-                            </span>
-                        </div>
-                        <p class="stat-value">{{ id_count }}</p>
-                    </article>
+                        <button type="submit" class="btn btn-primary" id="analyzeBtn">
+                            <span class="btn-spinner" aria-hidden="true"></span>
+                            <svg class="btn-icon-default" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polygon points="5 3 19 12 5 21 5 3"/>
+                            </svg>
+                            <span id="analyzeBtnLabel">Analyze Code</span>
+                            <kbd class="kbd-hint" title="Ctrl + Enter">Ctrl+↵</kbd>
+                        </button>
+                    </div>
+                </form>
+            </div>
 
-                    <article class="stat-card stat-amber">
-                        <div class="stat-top">
-                            <span class="stat-label">Operators</span>
-                            <span class="stat-icon">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <line x1="5" y1="12" x2="19" y2="12"/>
-                                    <line x1="12" y1="5" x2="12" y2="19"/>
-                                </svg>
-                            </span>
-                        </div>
-                        <p class="stat-value">{{ op_count }}</p>
-                    </article>
+            <!-- Right Pane: Results, Symbol Table & Diagnostics -->
+            <div id="results" class="card results-card">
+                <div class="card-header results-header">
+                    <div class="results-tabs" role="tablist" aria-label="Analysis Output Views">
+                        <button
+                            type="button"
+                            class="tab-btn active"
+                            role="tab"
+                            id="tabTokens"
+                            aria-selected="true"
+                            aria-controls="panelTokens"
+                            data-tab-target="tokens"
+                        >
+                            <span>Token Stream</span>
+                            {% if tokens %}
+                            <span class="tab-badge">{{ tokens|length }}</span>
+                            {% endif %}
+                        </button>
+                        <button
+                            type="button"
+                            class="tab-btn"
+                            role="tab"
+                            id="tabSymbols"
+                            aria-selected="false"
+                            aria-controls="panelSymbols"
+                            data-tab-target="symbols"
+                        >
+                            <span>Symbol Table</span>
+                            {% if sym_ns.names %}
+                            <span class="tab-badge">{{ sym_ns.names|length }}</span>
+                            {% endif %}
+                        </button>
+                    </div>
 
-                    <article class="stat-card stat-green">
-                        <div class="stat-top">
-                            <span class="stat-label">Literals</span>
-                            <span class="stat-icon">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M4 9h16"/>
-                                    <path d="M4 15h16"/>
-                                    <path d="M10 3 8 21"/>
-                                    <path d="M16 3l-2 18"/>
-                                </svg>
-                            </span>
-                        </div>
-                        <p class="stat-value">{{ lit_count }}</p>
-                    </article>
+                    {% if tokens %}
+                    <button type="button" class="btn btn-secondary btn-sm" id="exportCsvBtn" title="Download classified tokens as CSV">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="7 10 12 15 17 10"/>
+                            <line x1="12" y1="15" x2="12" y2="3"/>
+                        </svg>
+                        <span>Export CSV</span>
+                    </button>
+                    {% endif %}
+                </div>
 
-                    <article class="stat-card stat-slate">
-                        <div class="stat-top">
-                            <span class="stat-label">Comments</span>
-                            <span class="stat-icon">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-                                </svg>
-                            </span>
-                        </div>
-                        <p class="stat-value">{{ comment_count }}</p>
-                    </article>
-
-                    <article class="stat-card stat-error">
-                        <div class="stat-top">
-                            <span class="stat-label">Lexical Errors</span>
-                            <span class="stat-icon">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <!-- Always-visible Diagnostics Banner -->
+                <div id="diagnostics" class="diagnostics-strip">
+                    {% if errors %}
+                    <div class="diag-box diag-error" role="alert">
+                        <div class="diag-header">
+                            <div class="diag-title">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                     <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
                                     <line x1="12" y1="9" x2="12" y2="13"/>
                                     <line x1="12" y1="17" x2="12.01" y2="17"/>
                                 </svg>
-                            </span>
+                                <strong>{{ errors|length }} Lexical Error{{ 's' if errors|length != 1 else '' }} Detected</strong>
+                            </div>
+                            <span class="diag-hint">Click a line tag to jump to it</span>
                         </div>
-                        <p class="stat-value">{{ errors|length }}</p>
-                    </article>
-                </section>
-
-                {% if tokens %}
-                <!-- Lexical Composition Visualizer -->
-                {% set total_tok = tokens|length %}
-                {% set kw_pct = ((kw_count * 100.0) / total_tok)|round(1) %}
-                {% set id_pct = ((id_count * 100.0) / total_tok)|round(1) %}
-                {% set op_pct = ((op_count * 100.0) / total_tok)|round(1) %}
-                {% set sep_pct = ((sep_count * 100.0) / total_tok)|round(1) %}
-                {% set lit_pct = ((lit_count * 100.0) / total_tok)|round(1) %}
-                {% set comm_pct = ((comment_count * 100.0) / total_tok)|round(1) %}
-                <section class="panel composition-panel" aria-label="Token Distribution">
-                    <div class="composition-header">
-                        <div class="composition-title">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <line x1="18" y1="20" x2="18" y2="10"/>
-                                <line x1="12" y1="20" x2="12" y2="4"/>
-                                <line x1="6" y1="20" x2="6" y2="14"/>
-                            </svg>
-                            <span>Token Stream Composition</span>
-                        </div>
-                        <span class="composition-hint">Click a category to filter results</span>
-                    </div>
-
-                    <div class="composition-bar" role="img" aria-label="Proportional breakdown of analyzed token classes">
-                        {% if kw_count %}<button type="button" class="comp-seg seg-keyword" style="width: {{ kw_pct }}%" data-quick-filter="Keyword" title="Keywords: {{ kw_count }} ({{ kw_pct }}%)"></button>{% endif %}
-                        {% if id_count %}<button type="button" class="comp-seg seg-identifier" style="width: {{ id_pct }}%" data-quick-filter="Identifier" title="Identifiers: {{ id_count }} ({{ id_pct }}%)"></button>{% endif %}
-                        {% if op_count %}<button type="button" class="comp-seg seg-operator" style="width: {{ op_pct }}%" data-quick-filter="Operator" title="Operators: {{ op_count }} ({{ op_pct }}%)"></button>{% endif %}
-                        {% if sep_count %}<button type="button" class="comp-seg seg-separator" style="width: {{ sep_pct }}%" data-quick-filter="Separator" title="Separators: {{ sep_count }} ({{ sep_pct }}%)"></button>{% endif %}
-                        {% if lit_count %}<button type="button" class="comp-seg seg-literal" style="width: {{ lit_pct }}%" data-quick-filter="Literals" title="Literals: {{ lit_count }} ({{ lit_pct }}%)"></button>{% endif %}
-                        {% if comment_count %}<button type="button" class="comp-seg seg-comment" style="width: {{ comm_pct }}%" data-quick-filter="Comment" title="Comments: {{ comment_count }} ({{ comm_pct }}%)"></button>{% endif %}
-                    </div>
-
-                    <div class="composition-legend">
-                        <button type="button" class="legend-chip" data-quick-filter="Keyword">
-                            <span class="legend-dot seg-keyword"></span>
-                            <span>Keywords</span>
-                            <strong>{{ kw_pct }}%</strong>
-                        </button>
-                        <button type="button" class="legend-chip" data-quick-filter="Identifier">
-                            <span class="legend-dot seg-identifier"></span>
-                            <span>Identifiers</span>
-                            <strong>{{ id_pct }}%</strong>
-                        </button>
-                        <button type="button" class="legend-chip" data-quick-filter="Operator">
-                            <span class="legend-dot seg-operator"></span>
-                            <span>Operators</span>
-                            <strong>{{ op_pct }}%</strong>
-                        </button>
-                        <button type="button" class="legend-chip" data-quick-filter="Separator">
-                            <span class="legend-dot seg-separator"></span>
-                            <span>Separators</span>
-                            <strong>{{ sep_pct }}%</strong>
-                        </button>
-                        <button type="button" class="legend-chip" data-quick-filter="Literals">
-                            <span class="legend-dot seg-literal"></span>
-                            <span>Literals</span>
-                            <strong>{{ lit_pct }}%</strong>
-                        </button>
-                        <button type="button" class="legend-chip" data-quick-filter="Comment">
-                            <span class="legend-dot seg-comment"></span>
-                            <span>Comments</span>
-                            <strong>{{ comm_pct }}%</strong>
-                        </button>
-                    </div>
-                </section>
-                {% endif %}
-
-                <!-- Code Input Section -->
-                <section id="analyzer" class="panel">
-                    <div class="panel-header">
-                        <div class="panel-title-group">
-                            <div class="panel-icon">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <polyline points="16 18 22 12 16 6"/>
-                                    <polyline points="8 6 2 12 8 18"/>
-                                </svg>
-                            </div>
-                            <div>
-                                <h2 class="panel-title">Code Input</h2>
-                                <p class="panel-subtitle">Write or paste C source code to run the Python lexical analyzer</p>
-                            </div>
-                        </div>
-                        <div class="panel-header-right">
-                            <div class="preset-group" aria-label="Sample code presets">
-                                <span class="preset-label">Presets:</span>
-                                <button type="button" class="preset-pill" data-preset="basic">Loops &amp; Types</button>
-                                <button type="button" class="preset-pill" data-preset="struct">Struct &amp; Switch</button>
-                                <button type="button" class="preset-pill" data-preset="errors">Error Demo</button>
-                            </div>
-                            <span class="lang-badge">C Language</span>
-                        </div>
-                    </div>
-
-                    <form method="POST" action="/" id="analyzerForm">
-                        <div class="editor-shell">
-                            <div class="editor-chrome">
-                                <div class="editor-file-tab">
-                                    <div class="window-dots" aria-hidden="true">
-                                        <span></span><span></span><span></span>
-                                    </div>
-                                    <span>source.c</span>
-                                </div>
-                                <div class="editor-metrics" id="editorMetrics">1 line · 0 chars</div>
-                            </div>
-
-                            <div class="editor-body">
-                                <div class="line-numbers" id="lineNumbers" aria-hidden="true">1</div>
-                                <textarea
-                                    name="code"
-                                    id="codeInput"
-                                    class="code-textarea"
-                                    spellcheck="false"
-                                    placeholder="/* Enter your C source code here... */&#10;int main() {&#10;    int count = 10;&#10;    return 0;&#10;}"
-                                    required
-                                >{{ code }}</textarea>
-
-                                <div class="editor-loading-overlay" id="editorLoadingOverlay" aria-hidden="true">
-                                    <div class="editor-scan-beam"></div>
-                                    <div class="scanner-loader"></div>
-                                    <div class="editor-loading-text">Scanning tokens with Python lexer...</div>
-                                </div>
-                            </div>
-
-                            <div class="editor-statusbar">
-                                <div class="statusbar-group">
-                                    <span class="statusbar-item">
-                                        <span class="statusbar-dot" aria-hidden="true"></span>
-                                        <span>C99 / ANSI C</span>
-                                    </span>
-                                    <span class="statusbar-item">UTF-8</span>
-                                    <span class="statusbar-item">Spaces: 4</span>
-                                </div>
-                                <div class="statusbar-group">
-                                    <span class="statusbar-item" id="cursorPosition">Ln 1, Col 1</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="editor-actions">
-                            <div class="editor-actions-left">
-                                <button type="button" class="btn btn-secondary" id="loadSampleBtn">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                                        <polyline points="14 2 14 8 20 8"/>
-                                        <line x1="16" y1="13" x2="8" y2="13"/>
-                                        <line x1="16" y1="17" x2="8" y2="17"/>
-                                    </svg>
-                                    <span>Load Sample Code</span>
+                        <ul class="diag-list">
+                            {% for error in errors %}
+                            <li class="diag-item">
+                                <button type="button" class="line-jump error-line-btn" data-jump-line="{{ error.line }}" title="Jump to line {{ error.line }}">
+                                    Ln {{ error.line }}
                                 </button>
-
-                                <button type="button" class="btn btn-ghost" id="clearCodeBtn">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <polyline points="3 6 5 6 21 6"/>
-                                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
-                                        <path d="M10 11v6"/>
-                                        <path d="M14 11v6"/>
-                                    </svg>
-                                    <span>Clear Code</span>
-                                </button>
-                            </div>
-
-                            <button type="submit" class="btn btn-primary" id="analyzeBtn">
-                                <span class="btn-spinner" aria-hidden="true"></span>
-                                <svg class="btn-icon-default" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                    <circle cx="11" cy="11" r="8"/>
-                                    <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                                </svg>
-                                <span id="analyzeBtnLabel">Analyze Code</span>
-                                <kbd class="btn-kbd" title="Keyboard shortcut">Ctrl+↵</kbd>
-                            </button>
-                        </div>
-                    </form>
-                </section>
-
-                <!-- Token Results Section -->
-                <section id="results" class="panel results-panel {% if tokens %}results-revealed{% endif %}">
-                    <div class="panel-header">
-                        <div class="panel-title-group">
-                            <div class="panel-icon">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M3 6h18"/>
-                                    <path d="M3 12h18"/>
-                                    <path d="M3 18h18"/>
-                                </svg>
-                            </div>
-                            <div>
-                                <h2 class="panel-title">Token Analysis Results</h2>
-                                <p class="panel-subtitle">Classified stream of C lexemes generated by LexiScan</p>
-                            </div>
-                        </div>
-                        {% if tokens %}
-                        <div class="panel-header-right">
-                            <button type="button" class="btn btn-secondary btn-sm" id="exportCsvBtn" title="Download classified tokens as CSV">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                                    <polyline points="7 10 12 15 17 10"/>
-                                    <line x1="12" y1="15" x2="12" y2="3"/>
-                                </svg>
-                                <span>Export CSV</span>
-                            </button>
-                            <span class="lang-badge">{{ tokens|length }} Tokens</span>
-                        </div>
-                        {% endif %}
+                                <span class="diag-msg">{{ error.message }}</span>
+                                <code class="lexeme-code">{{ error.value }}</code>
+                            </li>
+                            {% endfor %}
+                        </ul>
                     </div>
+                    {% elif tokens %}
+                    <div class="diag-box diag-success" role="status">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                            <polyline points="22 4 12 14.01 9 11.01"/>
+                        </svg>
+                        <span>Lexical scan passed cleanly with 0 unrecognized characters.</span>
+                    </div>
+                    {% endif %}
+                </div>
 
+                <!-- Tab Panel 1: Token Stream -->
+                <div id="panelTokens" class="tab-panel" role="tabpanel" aria-labelledby="tabTokens">
                     {% if tokens %}
-                    <div class="token-toolbar">
-                        <div class="search-input-wrap">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    {% set total_tok = tokens|length %}
+                    {% set kw_pct = ((kw_count * 100.0) / total_tok)|round(1) %}
+                    {% set id_pct = ((id_count * 100.0) / total_tok)|round(1) %}
+                    {% set op_pct = ((op_count * 100.0) / total_tok)|round(1) %}
+                    {% set sep_pct = ((sep_count * 100.0) / total_tok)|round(1) %}
+                    {% set lit_pct = ((lit_count * 100.0) / total_tok)|round(1) %}
+                    {% set comm_pct = ((comment_count * 100.0) / total_tok)|round(1) %}
+
+                    <div class="composition-wrap" aria-label="Token Distribution">
+                        <div class="composition-top">
+                            <span class="composition-label">Category Distribution</span>
+                            <span class="composition-hint">Click a category to filter</span>
+                        </div>
+                        <div class="composition-bar">
+                            {% if kw_count %}<button type="button" class="comp-seg seg-keyword" style="width: {{ kw_pct }}%" data-quick-filter="Keyword" title="Keywords: {{ kw_count }} ({{ kw_pct }}%)" aria-label="Filter Keywords"></button>{% endif %}
+                            {% if id_count %}<button type="button" class="comp-seg seg-identifier" style="width: {{ id_pct }}%" data-quick-filter="Identifier" title="Identifiers: {{ id_count }} ({{ id_pct }}%)" aria-label="Filter Identifiers"></button>{% endif %}
+                            {% if op_count %}<button type="button" class="comp-seg seg-operator" style="width: {{ op_pct }}%" data-quick-filter="Operator" title="Operators: {{ op_count }} ({{ op_pct }}%)" aria-label="Filter Operators"></button>{% endif %}
+                            {% if sep_count %}<button type="button" class="comp-seg seg-separator" style="width: {{ sep_pct }}%" data-quick-filter="Separator" title="Separators: {{ sep_count }} ({{ sep_pct }}%)" aria-label="Filter Separators"></button>{% endif %}
+                            {% if lit_count %}<button type="button" class="comp-seg seg-literal" style="width: {{ lit_pct }}%" data-quick-filter="Literals" title="Literals: {{ lit_count }} ({{ lit_pct }}%)" aria-label="Filter Literals"></button>{% endif %}
+                            {% if comment_count %}<button type="button" class="comp-seg seg-comment" style="width: {{ comm_pct }}%" data-quick-filter="Comment" title="Comments: {{ comment_count }} ({{ comm_pct }}%)" aria-label="Filter Comments"></button>{% endif %}
+                        </div>
+                        <div class="composition-legend">
+                            <button type="button" class="legend-item" data-quick-filter="Keyword"><span class="dot seg-keyword"></span>Keywords <strong>{{ kw_pct }}%</strong></button>
+                            <button type="button" class="legend-item" data-quick-filter="Identifier"><span class="dot seg-identifier"></span>Identifiers <strong>{{ id_pct }}%</strong></button>
+                            <button type="button" class="legend-item" data-quick-filter="Operator"><span class="dot seg-operator"></span>Operators <strong>{{ op_pct }}%</strong></button>
+                            <button type="button" class="legend-item" data-quick-filter="Separator"><span class="dot seg-separator"></span>Separators <strong>{{ sep_pct }}%</strong></button>
+                            <button type="button" class="legend-item" data-quick-filter="Literals"><span class="dot seg-literal"></span>Literals <strong>{{ lit_pct }}%</strong></button>
+                            <button type="button" class="legend-item" data-quick-filter="Comment"><span class="dot seg-comment"></span>Comments <strong>{{ comm_pct }}%</strong></button>
+                        </div>
+                    </div>
+
+                    <div class="results-toolbar">
+                        <div class="search-box">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <circle cx="11" cy="11" r="8"/>
                                 <line x1="21" y1="21" x2="16.65" y2="16.65"/>
                             </svg>
                             <input
                                 type="search"
                                 id="tokenSearch"
-                                class="filter-input"
-                                placeholder="Search token value, type, or line..."
+                                class="control-input"
+                                placeholder="Search lexeme, category, or line..."
                                 aria-label="Search tokens"
                             >
                         </div>
 
-                        <div class="filter-controls">
-                            <select id="tokenTypeFilter" class="filter-select" aria-label="Filter by token type">
-                                <option value="all">All Token Types</option>
+                        <div class="filter-group">
+                            <select id="tokenTypeFilter" class="control-select" aria-label="Filter by token category">
+                                <option value="all">All Categories</option>
                                 <option value="Keyword">Keyword</option>
                                 <option value="Identifier">Identifier</option>
                                 <option value="Operator">Operator</option>
@@ -556,20 +590,20 @@
                                 <option value="Character Literal">Character Literal</option>
                                 <option value="Comment">Comment</option>
                             </select>
-                            <span class="match-counter" id="tokenMatchCounter">
-                                Showing {{ tokens|length }} of {{ tokens|length }}
+                            <span class="match-count" id="tokenMatchCounter" aria-live="polite">
+                                {{ tokens|length }} / {{ tokens|length }}
                             </span>
                         </div>
                     </div>
 
-                    <div class="table-wrapper">
-                        <table class="token-table" id="tokenTable">
+                    <div class="table-scroll">
+                        <table class="data-table" id="tokenTable">
                             <thead>
                                 <tr>
-                                    <th class="col-serial">Sr.</th>
+                                    <th class="col-index">#</th>
                                     <th>Token Value</th>
-                                    <th>Token Type</th>
-                                    <th>Line</th>
+                                    <th>Category</th>
+                                    <th class="col-line">Line</th>
                                 </tr>
                             </thead>
                             <tbody id="tokenTableBody">
@@ -594,19 +628,20 @@
                                     data-token-type="{{ display_type }}"
                                     data-token-line="{{ token.line }}"
                                 >
-                                    <td class="col-serial">{{ loop.index }}</td>
-                                    <td><code class="token-code">{{ token.value }}</code></td>
-                                    <td><span class="token-badge {{ badge_class }}">{{ display_type }}</span></td>
-                                    <td>
-                                        <button type="button" class="line-pill line-jump-btn" data-jump-line="{{ token.line }}" title="Jump to line {{ token.line }} in editor">
+                                    <td class="col-index">{{ loop.index }}</td>
+                                    <td><code class="lexeme-code">{{ token.value }}</code></td>
+                                    <td><span class="badge {{ badge_class }}">{{ display_type }}</span></td>
+                                    <td class="col-line">
+                                        <button type="button" class="line-jump" data-jump-line="{{ token.line }}" title="Jump to line {{ token.line }} in editor">
                                             Ln {{ token.line }}
                                         </button>
                                     </td>
                                 </tr>
                                 {% endfor %}
-                                <tr id="noFilterMatchRow" style="display: none;">
-                                    <td colspan="4" style="text-align: center; padding: 28px; color: var(--text-muted);">
-                                        No tokens match your current search or type filter.
+                                <tr id="noFilterMatchRow" hidden>
+                                    <td colspan="4" class="empty-filter-cell">
+                                        <span>No tokens match the current search or category filter.</span>
+                                        <button type="button" class="btn btn-secondary btn-sm reset-filter-btn" id="resetFiltersBtn">Reset Filters</button>
                                     </td>
                                 </tr>
                             </tbody>
@@ -614,258 +649,395 @@
                     </div>
                     {% else %}
                     <div class="empty-state">
-                        <div class="empty-state-icon">
+                        <div class="empty-icon" aria-hidden="true">
                             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <polyline points="4 17 10 11 4 5"/>
                                 <line x1="12" y1="19" x2="20" y2="19"/>
                             </svg>
                         </div>
-                        <h3>No Token Output Yet</h3>
+                        <h3>No Token Stream Yet</h3>
                         <p>
                             {% if errors %}
-                            The submitted snippet produced only lexical errors and no valid tokens. Check the diagnostics panel below.
+                            The submitted source produced only unrecognized characters and no valid tokens. Inspect the diagnostics above to fix invalid symbols.
                             {% else %}
-                            Enter C source code in the editor above or click <strong>Load Sample Code</strong>, then click <strong>Analyze Code</strong> to inspect the token stream.
+                            Click <strong>Sample C Code</strong> or type C code in the editor, then press <strong>Analyze Code</strong> to inspect the classified tokens.
                             {% endif %}
                         </p>
                     </div>
                     {% endif %}
-                </section>
+                </div>
 
-                <!-- Lexical Symbol Table Section (derived directly from Identifier tokens) -->
-                {% set id_tokens = tokens|selectattr('type', 'equalto', 'Identifier')|list %}
-                {% set sym_ns = namespace(names=[]) %}
-                {% for tok in id_tokens %}
-                    {% if tok.value not in sym_ns.names %}
-                        {% set sym_ns.names = sym_ns.names + [tok.value] %}
-                    {% endif %}
-                {% endfor %}
-                <section id="symbol-table" class="panel {% if sym_ns.names %}results-revealed{% endif %}">
-                    <div class="panel-header">
-                        <div class="panel-title-group">
-                            <div class="panel-icon" style="background: var(--accent-violet-soft); border-color: rgba(139,92,246,0.3); color: #C4B5FD;">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <!-- Tab Panel 2: Symbol Table -->
+                <div id="panelSymbols" class="tab-panel" role="tabpanel" aria-labelledby="tabSymbols" hidden>
+                    <div id="symbol-table">
+                        {% if sym_ns.names %}
+                        <div class="table-scroll">
+                            <table class="data-table" id="symbolTable">
+                                <thead>
+                                    <tr>
+                                        <th>Symbol ID</th>
+                                        <th>Identifier</th>
+                                        <th>First Seen</th>
+                                        <th>Count</th>
+                                        <th>References</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for sym_name in sym_ns.names %}
+                                    {% set refs = id_tokens|selectattr('value', 'equalto', sym_name)|list %}
+                                    {% set ref_lines = refs|map(attribute='line')|unique|list %}
+                                    <tr>
+                                        <td><span class="sym-id">SYM-{{ '%02d'|format(loop.index) }}</span></td>
+                                        <td><code class="lexeme-code">{{ sym_name }}</code></td>
+                                        <td>
+                                            <button type="button" class="line-jump" data-jump-line="{{ refs[0].line }}" title="Jump to first occurrence on line {{ refs[0].line }}">
+                                                Ln {{ refs[0].line }}
+                                            </button>
+                                        </td>
+                                        <td><span class="freq-tag">{{ refs|length }}×</span></td>
+                                        <td>
+                                            <div class="ref-list">
+                                                {% for ln in ref_lines %}
+                                                <button type="button" class="line-jump" data-jump-line="{{ ln }}" title="Jump to line {{ ln }}">
+                                                    Ln {{ ln }}
+                                                </button>
+                                                {% endfor %}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <div class="empty-state">
+                            <div class="empty-icon" aria-hidden="true">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <rect x="3" y="4" width="18" height="16" rx="2"/>
                                     <line x1="3" y1="10" x2="21" y2="10"/>
                                     <line x1="9" y1="4" x2="9" y2="20"/>
                                 </svg>
                             </div>
-                            <div>
-                                <h2 class="panel-title">Symbol Table</h2>
-                                <p class="panel-subtitle">Unique identifiers indexed from the analyzed token stream</p>
-                            </div>
-                        </div>
-                        {% if sym_ns.names %}
-                        <span class="lang-badge">{{ sym_ns.names|length }} Symbol{{ 's' if sym_ns.names|length != 1 else '' }}</span>
-                        {% endif %}
-                    </div>
-
-                    {% if sym_ns.names %}
-                    <div class="table-wrapper">
-                        <table class="token-table" id="symbolTable">
-                            <thead>
-                                <tr>
-                                    <th>Symbol ID</th>
-                                    <th>Identifier</th>
-                                    <th>Token Class</th>
-                                    <th>First Seen</th>
-                                    <th>Frequency</th>
-                                    <th>Line References</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for sym_name in sym_ns.names %}
-                                {% set refs = id_tokens|selectattr('value', 'equalto', sym_name)|list %}
-                                {% set ref_lines = refs|map(attribute='line')|unique|list %}
-                                <tr>
-                                    <td><span class="symbol-id-pill">SYM-{{ '%02d'|format(loop.index) }}</span></td>
-                                    <td><code class="token-code">{{ sym_name }}</code></td>
-                                    <td><span class="token-badge badge-identifier">Identifier</span></td>
-                                    <td>
-                                        <button type="button" class="line-pill line-jump-btn" data-jump-line="{{ refs[0].line }}" title="Jump to first occurrence on line {{ refs[0].line }}">
-                                            Ln {{ refs[0].line }}
-                                        </button>
-                                    </td>
-                                    <td><span class="symbol-freq-pill">{{ refs|length }}×</span></td>
-                                    <td>
-                                        <div class="symbol-refs">
-                                            {% for ln in ref_lines %}
-                                            <button type="button" class="line-pill line-jump-btn" data-jump-line="{{ ln }}" title="Jump to line {{ ln }} in editor">
-                                                Ln {{ ln }}
-                                            </button>
-                                            {% endfor %}
-                                        </div>
-                                    </td>
-                                </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                    </div>
-                    {% else %}
-                    <div class="empty-state">
-                        <h3>Symbol Table Empty</h3>
-                        <p>Analyze C code containing identifiers (variables, functions, structs) to populate the lexical symbol table.</p>
-                    </div>
-                    {% endif %}
-                </section>
-
-                <!-- Lexical Error / Status Diagnostics Section -->
-                <section
-                    id="diagnostics"
-                    class="panel {% if errors %}diagnostics-error{% elif tokens %}diagnostics-success{% endif %}"
-                >
-                    <div class="panel-header">
-                        <div class="panel-title-group">
-                            <div class="panel-icon">
-                                {% if errors %}
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
-                                    <line x1="12" y1="9" x2="12" y2="13"/>
-                                    <line x1="12" y1="17" x2="12.01" y2="17"/>
-                                </svg>
-                                {% elif tokens %}
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
-                                    <polyline points="22 4 12 14.01 9 11.01"/>
-                                </svg>
-                                {% else %}
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <circle cx="12" cy="12" r="10"/>
-                                    <line x1="12" y1="8" x2="12" y2="12"/>
-                                    <line x1="12" y1="16" x2="12.01" y2="16"/>
-                                </svg>
-                                {% endif %}
-                            </div>
-                            <div>
-                                <h2 class="panel-title">Lexical Diagnostics</h2>
-                                <p class="panel-subtitle">Unrecognized characters and scanner validation status</p>
-                            </div>
-                        </div>
-                        {% if errors %}
-                        <span class="token-badge" style="background: var(--error-soft); border-color: rgba(244,63,94,0.35); color: #FDA4AF;">
-                            {{ errors|length }} Error{{ 's' if errors|length != 1 else '' }}
-                        </span>
-                        {% elif tokens %}
-                        <span class="token-badge badge-literal">0 Errors</span>
-                        {% endif %}
-                    </div>
-
-                    {% if errors %}
-                    <div class="error-list">
-                        {% for error in errors %}
-                        <div class="error-item">
-                            <div class="error-item-left">
-                                <button type="button" class="error-line-tag line-jump-btn" data-jump-line="{{ error.line }}" title="Jump to line {{ error.line }} in editor">Line {{ error.line }}</button>
-                                <span class="error-msg">{{ error.message }}</span>
-                            </div>
-                            <code class="token-code">{{ error.value }}</code>
-                        </div>
-                        {% endfor %}
-                    </div>
-                    {% elif tokens %}
-                    <div class="success-banner">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
-                            <polyline points="22 4 12 14.01 9 11.01"/>
-                        </svg>
-                        <span>Analysis completed successfully. No unrecognized characters or lexical errors were found.</span>
-                    </div>
-                    {% else %}
-                    <div class="empty-state">
-                        <h3>Scanner Diagnostics Standby</h3>
-                        <p>Run an analysis to verify whether your C source code contains unrecognized characters.</p>
-                    </div>
-                    {% endif %}
-                </section>
-
-                <!-- Analysis History & About Grid -->
-                <div class="bottom-grid">
-                    <section id="history" class="panel">
-                        <div class="panel-header">
-                            <div class="panel-title-group">
-                                <div class="panel-icon">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
-                                        <path d="M3 3v5h5"/>
-                                        <path d="M12 7v5l3 2"/>
-                                    </svg>
-                                </div>
-                                <div>
-                                    <h2 class="panel-title">Analysis History</h2>
-                                    <p class="panel-subtitle">Recorded analyses stored in SQLite</p>
-                                </div>
-                            </div>
-                            <span class="lang-badge">{{ history|length }} Records</span>
-                        </div>
-
-                        {% if history %}
-                        <div class="history-list">
-                            {% for item in history %}
-                            <div class="history-item">
-                                <div class="history-item-main">
-                                    <span class="history-id">Analysis #{{ item[0] }}</span>
-                                    <span class="history-date">
-                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                            <circle cx="12" cy="12" r="10"/>
-                                            <polyline points="12 6 12 12 16 14"/>
-                                        </svg>
-                                        <span>{{ item[1] }}</span>
-                                    </span>
-                                </div>
-                                {% if loop.first %}
-                                <span class="history-latest">Latest</span>
-                                {% endif %}
-                            </div>
-                            {% endfor %}
-                        </div>
-                        {% else %}
-                        <div class="empty-state">
-                            <h3>No Previous Analyses</h3>
-                            <p>Submitted analyses with detected tokens will automatically be saved to the SQLite database.</p>
+                            <h3>Symbol Table Standby</h3>
+                            <p>Analyze C code containing identifiers (variables, functions, or structs) to inspect unique symbol entries and line references.</p>
                         </div>
                         {% endif %}
-                    </section>
-
-                    <section id="about" class="panel">
-                        <div class="panel-header">
-                            <div class="panel-title-group">
-                                <div class="panel-icon" style="background: var(--accent-violet-soft); border-color: rgba(139,92,246,0.3); color: #C4B5FD;">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <circle cx="12" cy="12" r="9"/>
-                                        <path d="M12 16v-4"/>
-                                        <path d="M12 8h.01"/>
-                                    </svg>
-                                </div>
-                                <div>
-                                    <h2 class="panel-title">About LexiScan</h2>
-                                    <p class="panel-subtitle">Compiler Design Mini-Project</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <p class="about-copy">
-                            LexiScan is a Python-based educational lexical analyzer designed to analyze C source code and classify tokens such as keywords, identifiers, operators, constants, separators and comments.
-                        </p>
-
-                        <div class="about-tags">
-                            <span class="about-tag">Keywords</span>
-                            <span class="about-tag">Identifiers</span>
-                            <span class="about-tag">Operators</span>
-                            <span class="about-tag">Constants / Literals</span>
-                            <span class="about-tag">Separators</span>
-                            <span class="about-tag">Comments</span>
-                            <span class="about-tag">Python &amp; Flask</span>
-                            <span class="about-tag">SQLite3</span>
-                        </div>
-                    </section>
+                    </div>
                 </div>
-            </main>
+            </div>
+        </section>
 
-            <footer class="site-footer">
-                LexiScan | Compiler Design Project | Python &amp; Flask
-            </footer>
+        <!-- Step-by-Step Guided Learning Module -->
+        <section id="learn" class="card learning-section reveal-on-scroll">
+            <div class="card-header">
+                <div class="card-heading">
+                    <h2 class="card-title">How Lexical Analysis Works: Step-by-Step Guide</h2>
+                    <p class="card-subtitle">Short, clear explanations with visual diagrams, real examples, and key exam callouts</p>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" id="markLessonReadBtn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                    <span>Mark Lesson Read (+25 XP)</span>
+                </button>
+            </div>
+
+            <!-- Visual Walkthrough Diagram -->
+            <div class="diagram-card" aria-label="Visual Example of Tokenizing C Code">
+                <div class="diagram-header">
+                    <span class="diagram-tag">Real-Life Example</span>
+                    <p>Watch how the scanner reads a single C statement from left to right and groups characters into tokens:</p>
+                </div>
+                <div class="diagram-flow">
+                    <div class="diagram-stage">
+                        <span class="stage-title">1. Raw C Line</span>
+                        <code class="diagram-source">int sum = a + 10;</code>
+                    </div>
+                    <div class="diagram-arrow" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                    </div>
+                    <div class="diagram-stage">
+                        <span class="stage-title">2. Whitespace Skipped, Lexemes Grouped</span>
+                        <div class="diagram-tokens">
+                            <span class="dtok"><kbd>int</kbd> <small class="badge badge-keyword">Keyword</small></span>
+                            <span class="dtok"><kbd>sum</kbd> <small class="badge badge-identifier">Identifier</small></span>
+                            <span class="dtok"><kbd>=</kbd> <small class="badge badge-operator">Operator</small></span>
+                            <span class="dtok"><kbd>a</kbd> <small class="badge badge-identifier">Identifier</small></span>
+                            <span class="dtok"><kbd>+</kbd> <small class="badge badge-operator">Operator</small></span>
+                            <span class="dtok"><kbd>10</kbd> <small class="badge badge-literal">Integer</small></span>
+                            <span class="dtok"><kbd>;</kbd> <small class="badge badge-separator">Separator</small></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4 Bite-Sized Learning Steps -->
+            <div class="steps-grid">
+                <article class="step-card">
+                    <div class="step-card-head">
+                        <div class="step-head-row">
+                            <span class="step-num">Step 1</span>
+                            <span class="step-icon" aria-hidden="true">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg>
+                            </span>
+                        </div>
+                        <h3>Read Characters &amp; Track Lines</h3>
+                    </div>
+                    <p>The lexer scans your source string using a cursor position. Spaces and tabs separate tokens, while each <mark class="key-term">\n</mark> increments the <mark class="key-term">line number</mark> so errors and symbols point to the exact line.</p>
+                </article>
+
+                <article class="step-card">
+                    <div class="step-card-head">
+                        <div class="step-head-row">
+                            <span class="step-num">Step 2</span>
+                            <span class="step-icon" aria-hidden="true">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+                            </span>
+                        </div>
+                        <h3>Apply Ordered Regex Rules</h3>
+                    </div>
+                    <p>A <mark class="key-term">pattern</mark> matches the next <mark class="key-term">lexeme</mark>. Comments (<code>//</code>, <code>/* */</code>) and string literals are checked early so symbols inside quotes or notes aren't misread as operators.</p>
+                </article>
+
+                <article class="step-card">
+                    <div class="step-card-head">
+                        <div class="step-head-row">
+                            <span class="step-num">Step 3</span>
+                            <span class="step-icon" aria-hidden="true">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
+                            </span>
+                        </div>
+                        <h3>Classify Keywords vs Identifiers</h3>
+                    </div>
+                    <p>Words matching <code>[A-Za-z_][A-Za-z0-9_]*</code> are checked against C's 28 reserved <mark class="key-term">keywords</mark>. If found (like <code>while</code>), it becomes a Keyword; otherwise, it is an <mark class="key-term">Identifier</mark>.</p>
+                </article>
+
+                <article class="step-card">
+                    <div class="step-card-head">
+                        <div class="step-head-row">
+                            <span class="step-num">Step 4</span>
+                            <span class="step-icon" aria-hidden="true">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                            </span>
+                        </div>
+                        <h3>Flag Unrecognized Symbols</h3>
+                    </div>
+                    <p>If no rule matches at the current index (for example, <code>@</code> or <code>$</code> in an expression), the scanner logs a <mark class="key-term">lexical error</mark> with its line number and keeps scanning to find any remaining issues.</p>
+                </article>
+            </div>
+
+            <!-- Tip / Remember / Warning Callout Boxes -->
+            <div class="callouts-grid">
+                <div class="callout callout-tip">
+                    <div class="callout-icon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+                    </div>
+                    <div>
+                        <strong>Tip — Compound Operators First</strong>
+                        <p>Multi-character operators like <code>==</code>, <code>&lt;=</code>, and <code>++</code> appear before <code>=</code>, <code>&lt;</code>, and <code>+</code> in the grammar so <code>a == b</code> isn't split into two assignment operators.</p>
+                    </div>
+                </div>
+
+                <div class="callout callout-remember">
+                    <div class="callout-icon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                    </div>
+                    <div>
+                        <strong>Remember — Lexeme vs Token</strong>
+                        <p>A <em>lexeme</em> is the actual text found in code (e.g., <code>3.14</code>), while a <em>token</em> is its assigned category + value pair (e.g., <code>Float Literal</code>: <code>3.14</code>).</p>
+                    </div>
+                </div>
+
+                <div class="callout callout-warning">
+                    <div class="callout-icon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    </div>
+                    <div>
+                        <strong>Warning — Float vs Integer Order</strong>
+                        <p>The rule for floats (<code>\d+\.\d+</code>) must run before integers (<code>\d+</code>), otherwise <code>12.75</code> would break into integer <code>12</code>, dot <code>.</code>, and integer <code>75</code>.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Collapsible Deep-Dive Explanations -->
+            <div class="accordion-group">
+                <details class="accordion-item">
+                    <summary>Why is <code>int1</code> scanned as an Identifier instead of Keyword <code>int</code> + <code>1</code>?</summary>
+                    <div class="accordion-body">
+                        <p>LexiScan's identifier pattern <code>[A-Za-z_][A-Za-z0-9_]*</code> greedily consumes the entire word <code>int1</code> in a single match (<strong>maximal munch</strong>). Only after the full word is matched does it check whether <code>"int1"</code> is in the <code>KEYWORDS</code> set—since it isn't, it becomes an <strong>Identifier</strong>.</p>
+                    </div>
+                </details>
+
+                <details class="accordion-item">
+                    <summary>How does LexiScan preserve accurate line numbers across multi-line comments?</summary>
+                    <div class="accordion-body">
+                        <p>When a block comment <code>/* ... */</code> or whitespace chunk is matched, the scanner records the starting line for the comment token and then adds <code>value.count("\n")</code> to <code>line_number</code> so subsequent tokens keep exact line numbers.</p>
+                    </div>
+                </details>
+
+                <details class="accordion-item">
+                    <summary>What happens to whitespace during lexical analysis?</summary>
+                    <div class="accordion-body">
+                        <p>Whitespace acts as a delimiter between adjacent lexemes (such as <code>int</code> and <code>main</code>), updates the line counter, and is discarded from the output token stream because the parser does not need spacing tokens.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- Short Topic Summary -->
+            <div class="topic-summary">
+                <strong>Quick Summary:</strong> Lexical analysis is Phase 1 of a compiler. It removes whitespace, tracks line numbers, groups characters into classified tokens using ordered regular expressions, populates identifiers for the symbol table, and catches invalid characters early.
+            </div>
+        </section>
+
+        <!-- Interactive Practice: Flashcards & Mini Quiz -->
+        <section id="practice" class="practice-grid reveal-on-scroll" aria-label="Interactive Flashcards and Mini Quiz">
+            <!-- Flashcards Widget -->
+            <article class="card practice-card">
+                <div class="card-header">
+                    <div class="card-heading">
+                        <h2 class="card-title">Interactive Flashcards</h2>
+                        <p class="card-subtitle">Click a card (or press Space/Enter) to flip and test your recall</p>
+                    </div>
+                    <span class="meta-chip" id="flashcardCounter">Card 1 / 6</span>
+                </div>
+
+                <div class="flashcard-stage">
+                    <button type="button" class="flashcard" id="flashcardBtn" aria-label="Flashcard: click to flip">
+                        <div class="flashcard-inner">
+                            <div class="flashcard-face flashcard-front">
+                                <span class="card-side-label" id="fcCategory">Category</span>
+                                <strong class="fc-prompt" id="fcFrontText">What is a Keyword in C?</strong>
+                                <span class="fc-hint">Click to reveal answer</span>
+                            </div>
+                            <div class="flashcard-face flashcard-back">
+                                <span class="card-side-label">Answer</span>
+                                <p class="fc-answer" id="fcBackText">A reserved word with predefined meaning in C (e.g. int, return, while) that cannot be used as a variable name.</p>
+                            </div>
+                        </div>
+                    </button>
+                </div>
+
+                <div class="flashcard-controls">
+                    <button type="button" class="btn btn-secondary btn-sm" id="fcPrevBtn">Previous</button>
+                    <span class="fc-reviewed-count" id="fcReviewedLabel">0 of 6 reviewed</span>
+                    <button type="button" class="btn btn-primary btn-sm" id="fcNextBtn">Next Card</button>
+                </div>
+            </article>
+
+            <!-- Mini Quiz with Instant Feedback -->
+            <article class="card practice-card">
+                <div class="card-header">
+                    <div class="card-heading">
+                        <h2 class="card-title">Quick Check Mini Quiz</h2>
+                        <p class="card-subtitle">Instant feedback on C lexical rules — score 3/4+ to unlock the badge</p>
+                    </div>
+                    <span class="meta-chip" id="quizScoreChip">Score: 0 / 4</span>
+                </div>
+
+                <div class="quiz-box" id="quizBox">
+                    <div class="quiz-progress-track" aria-hidden="true">
+                        <div class="quiz-progress-fill" id="quizProgressFill" style="width: 25%;"></div>
+                    </div>
+                    <div class="quiz-q-meta">
+                        <span id="quizQuestionCounter">Question 1 of 4</span>
+                        <button type="button" class="btn-link" id="quizResetBtn">Restart Quiz</button>
+                    </div>
+                    <h3 class="quiz-question" id="quizQuestionText">Loading question...</h3>
+                    <div class="quiz-options" id="quizOptions" role="radiogroup" aria-labelledby="quizQuestionText"></div>
+                    <div class="quiz-feedback" id="quizFeedback" role="status" hidden></div>
+                    <div class="quiz-actions">
+                        <button type="button" class="btn btn-primary btn-sm" id="quizNextBtn" hidden>Next Question</button>
+                    </div>
+                </div>
+            </article>
+        </section>
+
+        <!-- Bottom Grid: Analysis History & About -->
+        <section class="bottom-grid reveal-on-scroll" aria-label="History and Project Information">
+            <article id="history" class="card">
+                <div class="card-header">
+                    <div class="card-heading">
+                        <h2 class="card-title">Analysis History</h2>
+                        <p class="card-subtitle">Saved lexical scan runs persisted in SQLite</p>
+                    </div>
+                    <span class="meta-chip">{{ history|length }} Record{{ 's' if history|length != 1 else '' }}</span>
+                </div>
+
+                {% if history %}
+                <div class="history-list">
+                    {% for item in history %}
+                    <div class="history-row">
+                        <div class="history-row-left">
+                            <span class="history-id">Run #{{ item[0] }}</span>
+                            <span class="history-timestamp">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <polyline points="12 6 12 12 16 14"/>
+                                </svg>
+                                <span>{{ item[1] }}</span>
+                            </span>
+                        </div>
+                        {% if loop.first %}
+                        <span class="history-latest">Latest</span>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state empty-state-compact">
+                    <h3>No Saved Analyses Yet</h3>
+                    <p>Runs that produce one or more valid tokens are automatically logged to <code>lexiscan.db</code>.</p>
+                </div>
+                {% endif %}
+            </article>
+
+            <article id="about" class="card">
+                <div class="card-header">
+                    <div class="card-heading">
+                        <h2 class="card-title">About LexiScan</h2>
+                        <p class="card-subtitle">Compiler Design Educational Platform</p>
+                    </div>
+                    <span class="meta-chip">v1.0</span>
+                </div>
+
+                <p class="about-description">
+                    LexiScan is a Python and Flask web application built to teach and demonstrate the lexical analysis phase of a C compiler. Source text is scanned sequentially using compiled regular expression rules, producing a classified token stream, symbol summary, and line-level error diagnostics stored in SQLite.
+                </p>
+
+                <dl class="about-specs">
+                    <div class="spec-row">
+                        <dt>Backend</dt>
+                        <dd>Python · Flask</dd>
+                    </div>
+                    <div class="spec-row">
+                        <dt>Scanner Engine</dt>
+                        <dd>Deterministic Regex Lexer</dd>
+                    </div>
+                    <div class="spec-row">
+                        <dt>Persistence</dt>
+                        <dd>SQLite3 (<code>analyses</code> &amp; <code>tokens</code>)</dd>
+                    </div>
+                    <div class="spec-row">
+                        <dt>Target Language</dt>
+                        <dd>C Source Subset (28 Keywords)</dd>
+                    </div>
+                </dl>
+            </article>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <span>LexiScan — C Language Lexical Analyzer</span>
+            <span class="footer-meta">Compiler Design Learning Platform · Python, Flask &amp; SQLite</span>
         </div>
-    </div>
+    </footer>
+
+    <button type="button" class="back-to-top-btn" id="backToTopBtn" aria-label="Back to top" title="Back to top" hidden>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="18 15 12 9 6 15"/>
+        </svg>
+    </button>
 
     <script src="{{ url_for('static', filename='script.js') }}"></script>
 </body>
